@@ -1,0 +1,195 @@
+===============================================================
+  REQUIREMENTS & SETUP GUIDE
+  Elasticsearch + Java + Vaadin Product Search Application
+===============================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SYSTEM REQUIREMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [REQUIRED] Java JDK 17 or higher
+    → Download: https://adoptium.net/
+    → Verify:   java -version
+
+  [REQUIRED] Apache Maven 3.9+
+    → Download: https://maven.apache.org/download.cgi
+    → Verify:   mvn -version
+
+  [REQUIRED] Elasticsearch 8.x (run locally, no Docker needed)
+    → Download: https://www.elastic.co/downloads/elasticsearch
+    → Unzip and run bin\elasticsearch.bat (Windows)
+    → Verify:   open http://localhost:9200 in a browser
+
+  [OPTIONAL] Docker Desktop (only if you want containerized setup later)
+    → Download: https://www.docker.com/products/docker-desktop/
+    → Verify:   docker -version
+
+  [REQUIRED] Free Ports
+    → Port 8080  (Spring Boot / Vaadin app)
+    → Port 9200  (Elasticsearch HTTP)
+    → Port 9300  (Elasticsearch Transport)
+
+  [RECOMMENDED] RAM: 4GB+ available
+    → Elasticsearch needs ~512MB minimum
+    → JVM for app needs ~256MB minimum
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  JAVA DEPENDENCIES (managed via pom.xml — auto downloaded)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  org.springframework.boot:spring-boot-starter-parent:3.2.0
+  com.vaadin:vaadin-spring-boot-starter:24.3.1
+  co.elastic.clients:elasticsearch-java:8.12.0
+  com.fasterxml.jackson.core:jackson-databind (via Spring)
+  com.fasterxml.jackson.datatype:jackson-datatype-jsr310
+  org.projectlombok:lombok (optional, compile-time only)
+  org.springframework.boot:spring-boot-starter-test (test scope)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  DOCKER IMAGES (auto-pulled on first run)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  elasticsearch:8.12.0       (~1.3GB)
+  maven:3.9.5-eclipse-temurin-17  (for build stage)
+  eclipse-temurin:17-jre-alpine   (for runtime)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  HOW TO RUN — OPTION A: Local (Java + Maven + Elasticsearch only, NO Docker)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Step 1: Download Elasticsearch 8.x from:
+          https://www.elastic.co/downloads/elasticsearch
+
+  Step 2: Unzip it, open the extracted folder, and run:
+          bin\elasticsearch.bat   (Windows)
+
+  Step 3: Wait for ES to start (about 30 seconds), then verify:
+          open http://localhost:9200 in your browser
+          (you should see a JSON response with cluster info)
+
+  Step 4: Open CMD in the project folder (same folder as pom.xml)
+          and run:
+          mvn clean spring-boot:run
+
+  Step 5: Wait for "Started SearchApplication" in the logs,
+          then open browser:
+          http://localhost:8080
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  HOW TO RUN — OPTION B: Docker Compose (Optional, for later)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Step 1: Open terminal in project root folder
+          (same folder as docker-compose.yml)
+
+  Step 2: Run this command:
+          docker-compose up --build
+
+  Step 3: Wait for "Started SearchApplication" in logs
+          (first run takes 3-5 minutes to download images)
+
+  Step 4: Open your browser and go to:
+          http://localhost:8080
+
+  Step 5: To stop:
+          docker-compose down
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PROJECT FILES EXPLAINED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  pom.xml                          → Maven build config + all deps
+  docker-compose.yml               → Start ES + App together
+  Dockerfile                       → How to build app image
+  README.md                        → Full documentation
+
+  src/main/java/com/searchapp/
+    SearchApplication.java         → App entry point (@SpringBootApplication)
+    config/
+      ElasticsearchConfig.java     → Creates ElasticsearchClient bean
+    model/
+      Product.java                 → Document POJO with @Data (Lombok)
+      SearchResult.java            → Wraps search hits + pagination meta
+    repository/
+      ProductRepository.java       → All Elasticsearch query logic (CRUD)
+    service/
+      ProductService.java          → Business logic, calls repository
+                                     Also seeds 30 products on startup
+    views/
+      MainView.java                → Home page: search, filter, sort, CRUD
+      DashboardView.java           → Stats page: totals, category breakdown
+
+  src/main/resources/
+    application.properties         → ES host/port, server port config
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  FEATURES CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [✓] Full-text search (MultiMatchQuery across name/desc/brand/tags)
+  [✓] Category filter (TermQuery on keyword field)
+  [✓] Price range filter (RangeQuery on double field)
+  [✓] Sort by price / rating / newest / relevance
+  [✓] Fuzzy search toggle (typo-tolerant)
+  [✓] Pagination (page/size with prev/next buttons)
+  [✓] Highlighted keywords in results
+  [✓] Add new product (IndexRequest)
+  [✓] View product details (GetRequest)
+  [✓] Edit product (UpdateRequest)
+  [✓] Delete product with confirmation (DeleteRequest)
+  [✓] Dashboard with category stats
+  [✓] 30 pre-seeded products across 8 categories
+  [✓] Proper ES index mapping (not auto-mapping)
+  [✓] 100% Java UI — Vaadin 24 (no HTML/CSS/JS)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ELASTICSEARCH QUERIES USED (for reference)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  MultiMatchQuery   → full-text across multiple fields
+  TermQuery         → exact match on keyword fields (category)
+  RangeQuery        → price range filtering
+  BoolQuery         → combine must + filter clauses
+  MatchAllQuery     → fetch all documents
+  FuzzyQuery        → typo-tolerant search (via fuzziness: AUTO)
+  Highlight API     → mark matched keywords in results
+  Terms Aggregation → count documents per category
+  GetRequest        → fetch single document by ID
+  IndexRequest      → create new document
+  UpdateRequest     → update existing document
+  DeleteRequest     → delete document by ID
+  BulkRequest       → bulk index multiple documents
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  PROBLEM: App fails to connect to Elasticsearch
+  SOLUTION: curl http://localhost:9200 — if no response, ES isn't up
+            Wait longer or check: docker logs es-search-engine
+
+  PROBLEM: Port 8080 already in use
+  SOLUTION: Change server.port=8081 in application.properties
+
+  PROBLEM: OutOfMemoryError
+  SOLUTION: Increase Docker Desktop memory in Settings > Resources
+
+  PROBLEM: mvn command not found
+  SOLUTION: Install Maven and add to PATH, or use ./mvnw (wrapper)
+
+  PROBLEM: docker-compose not found
+  SOLUTION: Use "docker compose" (v2 syntax) instead of "docker-compose"
+
+===============================================================
+  App URL:        http://localhost:8080
+  Dashboard URL:  http://localhost:8080/dashboard
+  ES Health URL:  http://localhost:9200/_cluster/health
+===============================================================

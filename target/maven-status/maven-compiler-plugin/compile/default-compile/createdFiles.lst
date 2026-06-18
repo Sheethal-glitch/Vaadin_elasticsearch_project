@@ -1,0 +1,9 @@
+com\searchapp\service\ProductService.class
+com\searchapp\views\MainView.class
+com\searchapp\config\ElasticsearchConfig.class
+com\searchapp\model\Product$ProductBuilder.class
+com\searchapp\views\DashboardView.class
+com\searchapp\model\Product.class
+com\searchapp\model\SearchResult.class
+com\searchapp\SearchApplication.class
+com\searchapp\repository\ProductRepository.class

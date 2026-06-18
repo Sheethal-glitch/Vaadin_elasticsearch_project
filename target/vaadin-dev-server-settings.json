@@ -1,0 +1,17 @@
+{
+  "frontendFolder": "C:/Users/SHEETAL/Desktop/VAADIN_FRESH/frontend",
+  "themeFolder": "themes",
+  "themeResourceFolder": "C:/Users/SHEETAL/Desktop/VAADIN_FRESH/frontend/generated/jar-resources",
+  "staticOutput": "target/classes/META-INF/VAADIN/webapp/VAADIN/static",
+  "generatedFolder": "generated",
+  "statsOutput": "target/classes/META-INF/VAADIN/webapp/../config/",
+  "frontendBundleOutput": "target/classes/META-INF/VAADIN/webapp/",
+  "devBundleOutput": "C:/Users/SHEETAL/Desktop/VAADIN_FRESH/target/dev-bundle/webapp",
+  "devBundleStatsOutput": "C:/Users/SHEETAL/Desktop/VAADIN_FRESH/target/dev-bundle/config",
+  "jarResourcesFolder": "C:/Users/SHEETAL/Desktop/VAADIN_FRESH/frontend/generated/jar-resources",
+  "themeName": "",
+  "clientServiceWorkerSource": "C:\\Users\\SHEETAL\\Desktop\\VAADIN_FRESH\\target\\sw.ts",
+  "pwaEnabled": false,
+  "offlineEnabled": false,
+  "offlinePath": "'offline.html'"
+}
